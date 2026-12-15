@@ -6,7 +6,7 @@ import { mountPlanReviewTimeout } from './mount.ts'
 export { inject } from './mount.ts'
 export type { PlanReviewTimeoutLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     planReviewTimeout: import('./locales.ts').PlanReviewTimeoutLocaleKey
   }

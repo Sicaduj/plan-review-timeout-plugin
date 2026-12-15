@@ -207,34 +207,14 @@ function ctx_dispatch(b, exec, next) {
   return b.ctx.waterfall('tools/execute', exec, next)
 }
 
-describe('Cordis root compatibility', () => {
-  function pluginContext() {
+describe('Cordis 4.2 compatibility', () => {
+  it('constructs the Remote service through the current root-symbol Context', () => {
     const ctx = new Context()
     contexts.push(ctx)
     ctx.provide('configEditor', { entries: () => [], configuration: () => [] })
     ctx.provide('tools', { register: () => () => {} })
-    return ctx
-  }
-
-  it('defines the root property from the Cordis symbol when the string property is absent', () => {
-    const ctx = pluginContext()
-    const root = ctx
-    // Mirror checkout Cordis: root is reachable only through the symbol key,
-    // which is what makes published dsh-typert-protocol throw on ctx.root.
-    Object.defineProperty(ctx, Symbol.for('cordis.root'), { value: root, configurable: true })
-    assert.equal(delete ctx.root, true)
-    assert.equal(Object.hasOwn(ctx, 'root'), false)
-    assert.doesNotThrow(() => { apply(ctx, { timeoutMs: 120000 }) })
-    assert.equal(Object.hasOwn(ctx, 'root'), true)
-    assert.equal(ctx.root, root)
-    assert.ok(Reflect.get(ctx, 'planReviewTimeout'))
-  })
-
-  it('leaves an existing root property untouched on Cordis versions that still expose it', () => {
-    const ctx = pluginContext()
-    const existing = ctx.root
     apply(ctx, { timeoutMs: 120000 })
-    assert.equal(ctx.root, existing)
+    assert.equal(Object.hasOwn(ctx, 'root'), false)
     assert.ok(Reflect.get(ctx, 'planReviewTimeout'))
   })
 })

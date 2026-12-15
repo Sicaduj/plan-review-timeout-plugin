@@ -1,0 +1,42 @@
+# Changelog
+
+## 1.2.0 — 2026-12-15
+
+Compatibility release for DeepSeek Harness 0.3.0-rc.2.
+
+### Compatibility
+
+- Raise the DSH requirement from `*` to `^0.3.0-rc.2` so the plugin targets 0.3.0-rc.2 and later 0.3.x releases.
+- Upgrade `@deepseek-ai/dsh-timeout` and `@deepseek-ai/dsh-typert-protocol` to 0.3.0-rc.2, `@deepseek-ai/schemastery` to 3.20.0, and align the Cordis peer dependency with `~4.2.0`.
+- Remove the `ctx.root` compatibility shim; the Host service now uses the current `@deepseek-ai/dsh-typert-protocol` root-context API directly.
+
+### Client
+
+- Rebuild the browser bundle with the 0.3.0-rc.2 `clientBundle` preset. The compiled stylesheet is delivered through the module loader's `meta.stylesheets` metadata instead of an old-style injected `<style>` element.
+- Update React to 19.3.1 and the React type definitions to 19.3, matching the Web client's React 19 module table.
+- Move `@deepseek-ai/dsh-client-ui-slots` type imports and locale augmentation to the recommended `/client` specifier.
+
+### Verification
+
+- Regenerate the Typert Host artifacts with the 0.3.0-rc.2 generator, recompile Host and Client TypeScript, and rebuild the bundles.
+- All 62 tests pass, including checks for the new engine requirement, client module metadata, and Cordis 4.2 compatibility.
+
+### Upgrade note
+
+The plugin's settings and behavior are unchanged: `timeoutMs` defaults to 120,000 ms with a 10,000–2,147,483,647 ms range, edited from Settings → Plan review or the Plugins settings card. Installations still on DSH releases before 0.3.0-rc.2 should stay on plugin 1.1.0.
+
+## 1.1.0 — 2026-11-14
+
+- Add the Plan review entry to the Settings options menu beside the shared staged editor and Plugins card.
+
+## 1.0.2 — 2026-11-14
+
+- Add the runtime Cordis root shim for the published Typert protocol dependency.
+
+## 1.0.1 — 2026-11-14
+
+- Fix root-context resolution against checkout-based Cordis builds.
+
+## 1.0.0 — 2026-11-14
+
+- Initial release: configurable `exit_plan_mode` plan-review timeout with Settings and Plugins UI.

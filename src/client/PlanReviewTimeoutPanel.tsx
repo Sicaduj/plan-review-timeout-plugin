@@ -1,6 +1,6 @@
 /** Staged editor body shared by the Plugins card and the Settings section. */
 import { useId, useState } from 'react'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { parsePlanReviewTimeoutDraft } from '../timeout.ts'
 import type { PlanReviewTimeoutState } from './controller.ts'
 import css from './PlanReviewTimeoutCard.module.css'

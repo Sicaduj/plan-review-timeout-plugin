@@ -8,9 +8,7 @@
  * settings card and this plugin's own Loader entry.
  *
  * The plugin exports the namespace form (`name` / `inject` / `Config` /
- * `apply`) so `apply` can install the Cordis root compatibility property
- * before the Remote service constructs; a default export would collapse that
- * namespace and drop the declared injections.
+ * `apply`) so the loader sees the declared injections and config schema.
  *
  * @module @deepseek-ai/dsh-experimental-plan-review-timeout
  */
