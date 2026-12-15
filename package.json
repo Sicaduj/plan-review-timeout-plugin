@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-experimental-plan-review-timeout",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Configurable exit_plan_mode plan-review timeout for the Plugins settings page",
   "type": "module",
   "author": "Sicaduj",
@@ -18,7 +18,7 @@
     "timeout"
   ],
   "engines": {
-    "dsh": "*"
+    "dsh": "^0.3.0-rc.2"
   },
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
@@ -82,24 +82,25 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "0.2.2-alpha.2",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.2-alpha.2",
-    "@deepseek-ai/schemastery": "^3.19.0",
-    "zod": "^4.4.3"
+    "@deepseek-ai/dsh-timeout": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.20.0",
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "*"
+    "@deepseek-ai/cordis": "~4.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.6-alpha.1",
-    "@deepseek-ai/dsh-client-store": "0.2.2-alpha.2",
-    "@deepseek-ai/dsh-client-ui-settings": "0.2.2-alpha.2",
-    "@deepseek-ai/dsh-config-editor": "0.2.2-alpha.2",
-    "@deepseek-ai/dsh-tools": "0.2.2-alpha.2",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-config-editor": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
     "@types/node": "22.20.1",
-    "@types/react": "18.3.31",
+    "@types/react": "~19.3.2",
+    "@types/react-dom": "~19.3.0",
     "immer": "^10.1.1",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "tsdown": "file:../deepseek-harness/node_modules/tsdown",
     "typescript": "file:../deepseek-harness/node_modules/typescript",
     "zustand": "~4.5.7"

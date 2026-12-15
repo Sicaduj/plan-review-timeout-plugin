@@ -14,7 +14,7 @@ describe('standalone bundle artifacts', () => {
   it('declares the market-eligible package, real bundle patch, display resources, and built exports', () => {
     assert.equal(manifest.name, '@deepseek-ai/dsh-experimental-plan-review-timeout')
     assert.notEqual(manifest.private, true)
-    assert.equal(manifest.engines.dsh, '*')
+    assert.equal(manifest.engines.dsh, '^0.3.0-rc.2')
     assert.equal(manifest.repository.url, 'git+https://github.com/Sicaduj/plan-review-timeout-plugin.git')
     assert.ok(manifest.homepage.startsWith('https://'))
     assert.ok(manifest.keywords.includes('exit-plan-mode'))
@@ -51,6 +51,8 @@ describe('standalone bundle artifacts', () => {
     assert.ok(client.includes('@deepseek-ai/dsh-experimental-plan-review-timeout'))
     const requests = [...client.matchAll(/\brequire\("([^"]+)"\)/g)].map(match => match[1]).sort()
     assert.deepEqual(requests, ['@deepseek-ai/dsh-client-store', 'react', 'react/jsx-runtime', 'zod'])
+    assert.ok(client.includes('meta:()=>({stylesheets:'))
+    assert.ok(client.includes('"src/client/PlanReviewTimeoutCard.module.css":{text:context=>'))
     assert.ok(client.includes('ctx.remote.$mount'))
     assert.ok(client.includes('remote.planReviewTimeout'))
     assert.ok(client.includes('plugins.item'))
@@ -119,7 +121,6 @@ describe('standalone bundle artifacts', () => {
     assert.ok(!host.includes('as default'))
     assert.ok(host.includes('apply'))
     assert.ok(host.includes('inject'))
-    assert.ok(host.includes('installRootCompatibility') || host.includes('Object.hasOwn(ctx, "root")'))
   })
 
   it('ships the plan-review deadline wrapper and its dismissal outcome', () => {

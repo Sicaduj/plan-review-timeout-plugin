@@ -1,4 +1,4 @@
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots';
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client';
 import type { PlanReviewTimeoutState } from './controller.ts';
 /** Copy seat and staged state one panel render reads. */
 export interface PlanReviewTimeoutPanelProps {

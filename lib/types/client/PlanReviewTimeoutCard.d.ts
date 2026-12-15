@@ -1,5 +1,5 @@
 /** Plugins settings card for staging and saving the plan-review timeout. */
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client';
 import type { PlanReviewTimeoutFace } from './controller.ts';
 /** Framework-derived props for the Plugins card. */
 export type PlanReviewTimeoutCardProps = PropsRuntime<'plugins.item'> & PropsLocale<'planReviewTimeout'> & InjectFace<PlanReviewTimeoutFace>;

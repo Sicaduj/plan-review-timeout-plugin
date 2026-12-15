@@ -1,5 +1,5 @@
 /** Navigation glyph for the settings-options entry. */
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls the settings domain's SlotMap merge (the 'settings.section.icon' entry).
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 
