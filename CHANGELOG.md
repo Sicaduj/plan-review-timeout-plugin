@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.3.0 — 2026-12-15
+
+Expand the plugin from the plan-review timeout into a grouped DeepSeek Harness timeout settings page.
+
+### Added
+
+- A timeout catalog with descriptions, units, minimum, maximum, and default values for 18 additional timeout fields:
+  - Shell: `bash-sandbox` / `pwsh-sandbox` `timeoutMs`, `maxTimeoutMs`, and `graceMs`.
+  - PTC: `ptc-runtime` `timeoutMs`, `maxTimeoutMs`, `stopGraceMs`, and `graceMs`.
+  - Tools across active agent presets: `tool-ask-user` `timeout` (seconds, including `-1` for unlimited and timed-mode activation), `tool-fs-search` `timeoutMs` and `graceMs`, and `tool-jobs` `waitTimeoutMs` and `maxWaitTimeoutMs`.
+  - MCP servers: `toolCallTimeoutMs`, `startupTimeoutMs`, and `closeTimeoutMs` per active MCP server row.
+  - Services: `workspace-files` `timeoutMs`, `plugin-manager` `inspectTimeoutMs`, and `plugin-market` `fetchTimeoutMs`.
+- Grouped Timeouts settings page and Plugins card with per-setting staged drafts, validation, Reset, Save, confirmation, retry, and unavailable-row states.
+- Host writes that preserve sibling configuration fields, update all matching agent presets (including nested groups and `!!js` expressions), and expose each MCP server's settings separately.
+- English and Chinese labels and descriptions for every timeout setting, with visible range and default text on every row.
+
+### Changed
+
+- Renamed the Settings entry from **Plan review** to **Timeouts** and updated plugin market metadata to describe the wider timeout catalog.
+- Generalized the Remote API to return all settings and accept `{ id, value }` writes; the plan-review timeout remains enforced by the `tools/execute` deadline wrapper.
+
+### Verification
+
+- Regenerated Typert artifacts, compiled Host and Client TypeScript, rebuilt the client and Host bundles, and passed all 53 tests.
+- Tests cover every selected setting's bounds and defaults, row updates, preset-scoped and nested writes, MCP per-server writes, unavailable rows, staged editing, invalid drafts, confirmation failures, and the plan-review deadline wrapper.
+
+### Upgrade note
+
+The plugin still requires DSH `^0.3.0-rc.2`. Existing plan-review timeout configuration and behavior are unchanged.
+
 ## 1.2.0 — 2026-12-15
 
 Compatibility release for DeepSeek Harness 0.3.0-rc.2.

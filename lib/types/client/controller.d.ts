@@ -1,45 +1,57 @@
-/** Staged browser state over the shared Host get/set operations. */
+/** Staged browser state over the shared Host timeout catalog operations. */
 import { type SnapshotStore } from '@deepseek-ai/dsh-client-store';
 import type { TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol';
+import type { TimeoutGroup, TimeoutKind, TimeoutUnit } from '../types.ts';
 /** Generated Client methods for this plugin's own Remote namespace. */
 export type PlanReviewTimeoutRemote = TypertClientRemote['planReviewTimeout'];
-/** Current read state; loading, unavailable, and a readable value stay distinct. */
-export type PlanReviewTimeoutRead = {
-    kind: 'loading';
-} | {
-    kind: 'ready';
-    timeoutMs: number;
-} | {
-    kind: 'error';
-    message: string;
-};
-/** A write that needs a fresh read before another write may be attempted. */
-export interface PlanReviewTimeoutConfirmationIssue {
+/** One write that needs a fresh read before another write may be attempted. */
+export interface TimeoutConfirmationIssue {
     kind: 'unconfirmed' | 'unknown';
-    timeoutMs: number;
+    value: number;
 }
-/** Complete card snapshot published to the slot renderer. */
-export interface PlanReviewTimeoutState {
-    read: PlanReviewTimeoutRead;
-    defaultTimeoutMs: number;
-    minTimeoutMs: number;
-    maxTimeoutMs: number;
+/** Staged editor state for one timeout setting. */
+export interface TimeoutSettingState {
+    id: string;
+    kind: TimeoutKind;
+    group: TimeoutGroup;
+    detail?: string;
+    unit: TimeoutUnit;
+    defaultValue: number;
+    minValue: number;
+    maxValue: number;
+    allowUnlimited: boolean;
+    available: boolean;
+    unavailableReason?: string;
+    value: number;
     draft: string;
     saving: boolean;
     saved: boolean;
     resetStaged: boolean;
     saveError: string | undefined;
-    confirmationIssue: PlanReviewTimeoutConfirmationIssue | undefined;
+    confirmationIssue: TimeoutConfirmationIssue | undefined;
+}
+/** Complete catalog snapshot published to the slot renderer. */
+export interface TimeoutSettingsState {
+    load: {
+        kind: 'loading';
+    } | {
+        kind: 'ready';
+    } | {
+        kind: 'error';
+        message: string;
+    };
+    order: string[];
+    settings: Record<string, TimeoutSettingState>;
 }
 /** Actions and observable state bound by the slot renderer. */
 export interface PlanReviewTimeoutFace {
     readonly hooks: {
-        readonly planReviewTimeout: SnapshotStore<PlanReviewTimeoutState>;
+        readonly planReviewTimeout: SnapshotStore<TimeoutSettingsState>;
     };
-    edit(text: string): void;
-    reset(): void;
-    save(): Promise<void>;
-    retry(): Promise<void>;
+    edit(id: string, text: string): void;
+    reset(id: string): void;
+    save(id: string): Promise<void>;
+    retry(id?: string): Promise<void>;
 }
 /** Own pending calls and staged state for one Client plugin lifetime. */
 export declare class PlanReviewTimeoutController {
@@ -54,6 +66,8 @@ export declare class PlanReviewTimeoutController {
     inject(): PlanReviewTimeoutFace;
     /** Start the initial authoritative read; the card shows loading until it settles. */
     load(): Promise<void>;
+    /** Re-read one setting after an unconfirmed or unknown write without discarding other drafts. */
+    private refresh;
     /** Cancel pending Remote calls and wait for their settlement before unmounting the namespace. */
     dispose(): Promise<void>;
     private edit;

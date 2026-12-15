@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Plan review timeout",
-    "description": "Change how long the exit_plan_mode plan review waits for your decision, with disclosed minimum and maximum durations."
+    "title": "Timeout settings",
+    "description": "Configure DeepSeek Harness timeouts for plan review, shell commands, PTC programs, tools, MCP servers, workspaces, and plugin services, with descriptions, ranges, and defaults."
   }
 }

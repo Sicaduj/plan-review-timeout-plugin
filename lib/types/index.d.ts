@@ -1,21 +1,16 @@
 /**
- * Configurable lifetime for the `exit_plan_mode` plan review. A
- * `tools/execute` wrapper arms a cooperative deadline for the plan-review
- * tool call; when the user has not decided by the configured duration, the
- * review closes exactly like a dismissed review (no approval, plan mode stays
- * active, the turn ends) instead of blocking the turn indefinitely. The
- * duration is deployment configuration, read and written through the Plugins
- * settings card and this plugin's own Loader entry.
- *
- * The plugin exports the namespace form (`name` / `inject` / `Config` /
- * `apply`) so the loader sees the declared injections and config schema.
+ * Configurable lifetime for the `exit_plan_mode` plan review plus a catalog
+ * of DeepSeek Harness timeout settings. The plan-review wrapper arms a
+ * cooperative deadline for the plan-review tool call; the other settings are
+ * read and written on their owning Loader rows (including preset-scoped tool
+ * rows and per-server MCP rows) through the profile configuration editor.
  *
  * @module @deepseek-ai/dsh-experimental-plan-review-timeout
  */
 import type { Context } from '@deepseek-ai/cordis';
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol';
 import z from '@deepseek-ai/schemastery';
-import type { SetPlanReviewTimeoutRequest, PlanReviewTimeoutSnapshot } from './types.ts';
+import type { SetTimeoutSettingRequest, TimeoutSettingSnapshot, TimeoutSettingsSnapshot } from './types.ts';
 export type * from './types.ts';
 export { DEFAULT_PLAN_REVIEW_TIMEOUT_MS, MAX_PLAN_REVIEW_TIMEOUT_MS, MIN_PLAN_REVIEW_TIMEOUT_MS, } from './timeout.ts';
 /**
@@ -38,32 +33,53 @@ export declare const Config: z<Config>;
 export declare function apply(ctx: Context, config: Config): void;
 declare module '@deepseek-ai/cordis' {
     interface Context {
-        /** Configurable `exit_plan_mode` plan-review timeout, shared by the settings card and the enforcement wrapper. */
+        /** Configurable DeepSeek Harness timeouts, shared by the settings UI and the plan-review wrapper. */
         planReviewTimeout: PlanReviewTimeoutController;
     }
 }
 /**
- * Bound the plan-review wait and serve the settings card's read and write
- * operations on this plugin's own configuration row.
+ * Serve the timeout catalog and bound the plan-review wait. Every timeout is
+ * read and written on its owning configuration row; the plan-review timeout
+ * also enforces its own deadline around `exit_plan_mode`.
  */
 export declare class PlanReviewTimeoutController extends TypertRemoteService {
     private readonly config;
     constructor(ctx: Context, config: Config);
     /**
-     * Read the effective plan-review timeout.
+     * Read every exposed timeout setting with its metadata, bounds, and the
+     * current effective value for this profile.
      * @param signal - browser or tool cancellation before the read.
-     * @returns the effective duration and the disclosed bounds and default.
+     * @returns all settings in catalog order.
      */
-    get(signal: AbortSignal): PlanReviewTimeoutSnapshot;
+    get(signal: AbortSignal): TimeoutSettingsSnapshot;
     /**
-     * Persist one plan-review timeout through ordinary Loader reconciliation.
-     * The saved duration applies to plan reviews that start after the write;
-     * a review already under way keeps the duration read when it started.
-     * @param request - whole-millisecond replacement within the disclosed bounds.
+     * Persist one timeout value on its owning row(s) through ordinary Loader
+     * reconciliation. A fresh read confirms the effective value; when only that
+     * confirmation read fails the accepted request is returned marked
+     * unconfirmed.
+     * @param request - setting instance id and whole-number replacement value.
      * @param signal - cancellation checked before the non-cancellable configuration write starts.
-     * @returns a confirmed fresh effective read, or the accepted request value marked unconfirmed when only that read fails.
+     * @returns a confirmed fresh effective read, or the accepted value marked unconfirmed.
      */
-    set(request: SetPlanReviewTimeoutRequest, signal: AbortSignal): Promise<PlanReviewTimeoutSnapshot>;
+    set(request: SetTimeoutSettingRequest, signal: AbortSignal): Promise<TimeoutSettingSnapshot>;
+    private metadataOf;
+    private entries;
+    private activeEntriesFrom;
+    private activeEntryFrom;
+    private activeEntry;
+    private activeEntries;
+    private configurationRow;
+    private readRowFieldValue;
+    private readRowNumber;
+    private readRowString;
+    private presetConfig;
+    private presetHasPlugin;
+    private readPresetPluginNumber;
+    private pluginLocations;
+    private readPluginLocations;
+    private editRowEntries;
+    private writePluginLocations;
+    private buildCatalog;
     /**
      * Arm the configured review deadline around the plan-review call. The
      * wrapper swaps a deadline-derived signal onto the execution so the
