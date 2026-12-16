@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-experimental-plan-review-timeout",
-  "version": "1.2.0",
-  "description": "Configurable exit_plan_mode plan-review timeout for the Plugins settings page",
+  "version": "1.3.0",
+  "description": "Configurable DeepSeek Harness timeouts for plan review, shell, PTC, tools, MCP servers, workspaces, and plugin services",
   "type": "module",
   "author": "Sicaduj",
   "homepage": "https://github.com/Sicaduj/plan-review-timeout-plugin",
@@ -15,7 +15,8 @@
     "plan-mode",
     "exit-plan-mode",
     "plan-review",
-    "timeout"
+    "timeout",
+    "timeout-settings"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.2"

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "计划审查超时",
-    "description": "更改 exit_plan_mode 计划审查等待用户决定的时长，并说明允许的最小值和最大值。"
+    "title": "超时设置",
+    "description": "配置 DeepSeek Harness 的计划审查、Shell 命令、PTC 程序、工具、MCP 服务器、工作区和插件服务超时，并显示说明、范围和默认值。"
   }
 }

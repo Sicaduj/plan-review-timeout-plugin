@@ -1,29 +1,67 @@
-# Plan review timeout plugin
+# Timeout settings plugin
 
-A private, standalone Host + Client bundle for DeepSeek Harness. It adds a **Plan review** entry to the Settings options menu (after Models and Agent presets) and a matching card on the Plugins settings page; both edit how long the `exit_plan_mode` plan review stays open waiting for the user's decision.
+A private, standalone Host + Client bundle for DeepSeek Harness. It adds a **Timeouts** entry to the Settings options menu and a matching card on the Plugins settings page. The page lists DeepSeek Harness timeout settings with a description, allowed range, default, and staged editor for each one.
+
+The original `exit_plan_mode` plan-review timeout remains enforced by the plugin itself. The other settings write to the owning DeepSeek Harness configuration rows through `configEditor.edit`, preserving each row's other fields.
+
+## Implemented timeout settings
+
+Every setting shows its description, unit, minimum, maximum, and default in the UI. The table lists the 18 additional timeout fields (17 selected entries, with the PTC stop and termination grace split into two fields) plus the original plan-review timeout:
+
+| Setting | Owning configuration | Unit | Default | Minimum | Maximum |
+|---|---|---|---:|---:|---:|
+| Plan review timeout | `plan-review-timeout` → `timeoutMs` | ms | 120,000 | 10,000 | 2,147,483,647 |
+| Shell command timeout | active `bash-sandbox` / `pwsh-sandbox` → `timeoutMs` | ms | 120,000 | 1 | 2,147,483,647 |
+| Maximum shell command timeout | active `bash-sandbox` / `pwsh-sandbox` → `maxTimeoutMs` | ms | 600,000 | 1 | 2,147,483,647 |
+| Shell termination grace | active `bash-sandbox` / `pwsh-sandbox` → `graceMs` | ms | 3,000 | 1 | 2,147,483,647 |
+| PTC execution timeout | `ptc-runtime` → `timeoutMs` | ms | 120,000 | 1 | 2,147,483,647 |
+| Maximum PTC execution timeout | `ptc-runtime` → `maxTimeoutMs` | ms | 600,000 | 1 | 2,147,483,647 |
+| PTC stop grace | `ptc-runtime` → `stopGraceMs` | ms | 3,000 | 1 | 2,147,483,647 |
+| PTC termination grace | `ptc-runtime` → `graceMs` | ms | 3,000 | 1 | 2,147,483,647 |
+| Ask-user timeout | active `tool-ask-user` rows in agent presets → `timeout` | seconds | 120 | 1 or -1 (unlimited) | 2,147,483 |
+| File search timeout | active `tool-fs-search` rows in agent presets → `timeoutMs` | ms | 30,000 | 1 | 2,147,483,647 |
+| File search termination grace | active `tool-fs-search` rows in agent presets → `graceMs` | ms | 3,000 | 1 | 2,147,483,647 |
+| Job output default wait | active `tool-jobs` rows in agent presets → `waitTimeoutMs` | ms | 30,000 | 1 | 2,147,483,647 |
+| Job output maximum wait | active `tool-jobs` rows in agent presets → `maxWaitTimeoutMs` | ms | 600,000 | 1 | 2,147,483,647 |
+| MCP tool call timeout | each active MCP server row → `toolCallTimeoutMs` | ms | 60,000 | 1 | 2,147,483,647 |
+| MCP startup timeout | each active MCP server row → `startupTimeoutMs` | ms | 30,000 | 1 | 2,147,483,647 |
+| MCP close timeout | each active MCP server row → `closeTimeoutMs` | ms | 5,000 | 1 | 2,147,483,647 |
+| Workspace file search timeout | `workspace-files` → `timeoutMs` | ms | 30,000 | 1 | 2,147,483,647 |
+| Plugin manager inspect timeout | `plugin-manager` → `inspectTimeoutMs` | ms | 20,000 | 1,000 | 2,147,483,647 |
+| Plugin market fetch timeout | `plugin-market` → `fetchTimeoutMs` | ms | 15,000 | 1 | 2,147,483,647 |
+
+Saving the ask-user setting also enables `mode: timed` on the matching `tool-ask-user` rows so the timeout takes effect. The MCP settings appear once per active MCP server row and include the server name in the label. A setting whose owning row is absent from the profile is shown with its description, range, and default as unavailable, and rejects writes.
 
 ## Behavior
 
+### Plan review timeout
+
 `exit_plan_mode` presents the completed plan and blocks for the user's approve/keep-planning decision. This plugin bounds that review wait with a configurable duration. When the wait expires before a decision, the review settles exactly like a dismissed review: the plan is **not** approved, the review closes, the turn ends, and plan mode stays active. The model receives plan-mode's standard dismissal sentence, so it does not re-present the plan in a loop. A review already under way keeps the duration that was configured when it started; saved changes apply to the next review.
 
-The primary way to change the duration is the Settings panel: **Settings → Plan review** opens the same staged editor as the Plugins card, so no plugin round trip is needed. The duration is deployment configuration on this plugin's own Loader entry (`plan-review-timeout`), read and written through `configEditor.edit`. Saving changes only `timeoutMs` and preserves the entry's other configuration fields. The card reports loading, saving, validation, success, and failure states. If the edit commits but the fresh confirmation read fails, the result preserves the accepted value as **committed but unconfirmed** and requires an explicit refresh before another write. Gateway, cancellation, and unknown transport outcomes are also held for refresh rather than reported as definite save failures; only known business failures may be retried immediately. Overlapping reads are generation-gated so stale success or failure cannot replace a newer result.
+### Staged editing and persistence
 
-### Duration bounds
+Each setting has its own staged input, Reset, Save, validation message, and status line. Saving a setting calls the Host Remote operation, which edits the owning configuration row or rows through `configEditor.edit` and then performs a fresh confirmation read. Overlapping reads are generation-gated so stale success or failure cannot replace a newer result.
 
-- **Default (and Reset):** 120,000 ms (2 minutes).
-- **Minimum:** 10,000 ms (10 seconds) — below this a review could close before a reader sees the plan.
-- **Maximum:** 2,147,483,647 ms (2^31 − 1, about 24.8 days) — the longest delay a platform timer schedules exactly, the same bound timed user-question waits enforce.
+If an edit commits but the fresh confirmation read fails, the result preserves the accepted value as **committed but unconfirmed** and requires an explicit refresh before another write. Gateway, cancellation, and unknown transport outcomes are held for refresh rather than reported as definite save failures; only known business failures may be retried immediately. Unavailable rows are never written.
 
-The settings input accepts whole millisecond values within those bounds only. Two tooltips sit beside the field and are hover-, focus-, click-, and Escape-accessible: the first states the allowed range — minimum, maximum, and default, with human-readable equivalents — and the second explains what happens when the timeout expires. The validation message repeats the minimum and maximum.
+Preset-scoped tool settings (ask-user, file search, jobs) are written to every active agent preset that contains the matching tool row, including rows nested in groups. Other configuration in those preset definitions, including `!!js` expressions, is preserved.
+
+## Duration bounds
+
+- All millisecond settings accept whole numbers within the bounds shown in the table above.
+- The generic timer maximum is **2,147,483,647 ms** (2^31 − 1, about 24.8 days).
+- Plan review remains **10,000 ms to 2,147,483,647 ms**, default **120,000 ms**.
+- The ask-user timeout uses **seconds**, accepts **1 to 2,147,483 seconds**, and additionally accepts **-1** for unlimited waiting; its default is **120 seconds**.
+- The plugin manager inspect timeout enforces a **1,000 ms** minimum; all other millisecond settings accept whole numbers from **1 ms** upward.
 
 ## Package contents
 
-- `src/index.ts`: Typert Remote Host service, `tools/execute` deadline wrapper for `exit_plan_mode`, and configuration read/write.
-- `src/timeout.ts`: shared duration bounds and draft parsing.
+- `src/index.ts`: Typert Remote Host service, timeout catalog target resolution, `tools/execute` deadline wrapper for `exit_plan_mode`, and configuration read/write.
+- `src/timeout.ts`: shared timeout definitions, bounds, defaults, and draft parsing.
 - `src/types.ts`: wire values shared by the Host Remote methods and the browser client.
-- `src/client/`: generated-Remote mount, staged controller, the shared staged editor, the Plugins card, the Settings section and its navigation icon, styles, and English/Chinese dictionaries.
+- `src/client/`: generated-Remote mount, staged controller, shared grouped editor, Plugins card, Settings section and navigation icon, styles, and English/Chinese dictionaries.
 - `lib/`: built Host and browser artifacts plus generated `/typert` and `/remote` contributions.
-- `cordis.patch.yml`: Loader insertion for the bundle, with the 120,000 ms default.
+- `cordis.patch.yml`: Loader insertion for the bundle, with the 120,000 ms plan-review default.
 - `locale/en.json`, `locale/zh.json`, and `icon.svg`: Plugin Manager display metadata and original artwork.
 - `tests/`: focused behavior and artifact checks.
 - `CHANGELOG.md`: release notes and compatibility history.
@@ -67,7 +105,7 @@ Two build-environment notes:
 
 ## Model Experience
 
-No model-visible surface is added: no tool, no prompt section. The only model-visible effect is the tool result of a timed-out `exit_plan_mode` call, which reuses plan-mode's existing dismissal sentence ("The user dismissed the plan review to reply in their own words; plan mode remains active.") plus the expired-wait note. The turn ends exactly as a user dismissal would.
+No model-visible tool or prompt section is added. The only model-visible effect is the tool result of a timed-out `exit_plan_mode` call, which reuses plan-mode's existing dismissal sentence ("The user dismissed the plan review to reply in their own words; plan mode remains active.") plus the expired-wait note. The turn ends exactly as a user dismissal would. Other timeout settings change only the deadlines DeepSeek Harness already enforces.
 
 ## Compatibility
 
@@ -78,6 +116,7 @@ No model-visible surface is added: no tool, no prompt section. The only model-vi
 
 ## Known limitations and deferred work
 
-- The plugin targets a profile whose Loader entries are reachable through `configEditor` and that runs plan mode (`@deepseek-ai/dsh-plan-mode`); without plan mode there is no `exit_plan_mode` call to bound.
-- The configured duration bounds each review from the moment the tool call blocks; it cannot extend a review that another deadline in the deployment already cancelled earlier.
-- A timeout concludes the turn as a dismissal; a future revision could instead surface a "plan review expired" transcript row so the user can resume with one click.
+- The plugin targets a profile whose Loader entries are reachable through `configEditor`. Settings whose owning rows are absent, such as `plugin-market` when its bundle is not loaded, remain visible as unavailable until the row exists.
+- Preset-scoped tool settings are written to the active agent-preset definitions (including nested groups) that contain the matching tool row.
+- A plan-review timeout concludes the turn as a dismissal; a future revision could instead surface a "plan review expired" transcript row so the user can resume with one click.
+- Cross-field constraints enforced by DeepSeek Harness rows (for example a jobs maximum below its default wait) are validated by the owning plugin when the configuration row reloads and are reported as save failures.

@@ -4,16 +4,16 @@ import type {
   TypertRemoteInfo,
   TypertRemoteMethod,
 } from '@deepseek-ai/dsh-typert-protocol'
-import type { PlanReviewTimeoutSnapshot, SetPlanReviewTimeoutRequest } from '@deepseek-ai/dsh-experimental-plan-review-timeout/types'
+import type { SetTimeoutSettingRequest, TimeoutSettingSnapshot, TimeoutSettingsSnapshot } from '@deepseek-ai/dsh-experimental-plan-review-timeout/types'
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface TypertRemoteNamespace$706c616e52657669657754696d656f7574 {
-    get: (signal?: AbortSignal) => Promise<RemoteResult<PlanReviewTimeoutSnapshot>>
-    set: (request: SetPlanReviewTimeoutRequest, signal?: AbortSignal) => Promise<RemoteResult<PlanReviewTimeoutSnapshot>>
+    get: (signal?: AbortSignal) => Promise<RemoteResult<TimeoutSettingsSnapshot>>
+    set: (request: SetTimeoutSettingRequest, signal?: AbortSignal) => Promise<RemoteResult<TimeoutSettingSnapshot>>
   }
   interface TypertRemoteMap {
-    'planReviewTimeout/get': (signal?: AbortSignal) => Promise<RemoteResult<PlanReviewTimeoutSnapshot>>
-    'planReviewTimeout/set': (request: SetPlanReviewTimeoutRequest, signal?: AbortSignal) => Promise<RemoteResult<PlanReviewTimeoutSnapshot>>
+    'planReviewTimeout/get': (signal?: AbortSignal) => Promise<RemoteResult<TimeoutSettingsSnapshot>>
+    'planReviewTimeout/set': (request: SetTimeoutSettingRequest, signal?: AbortSignal) => Promise<RemoteResult<TimeoutSettingSnapshot>>
   }
   interface TypertRemoteNamespaceMap {
     'planReviewTimeout': TypertRemoteNamespace$706c616e52657669657754696d656f7574
@@ -21,8 +21,8 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
 }
 
 export declare const TYPERT_REMOTE: TypertRemoteInfo<{
-  readonly 'planReviewTimeout/get': TypertRemoteMethod<{  }, PlanReviewTimeoutSnapshot>
-  readonly 'planReviewTimeout/set': TypertRemoteMethod<{ readonly 'request': SetPlanReviewTimeoutRequest }, PlanReviewTimeoutSnapshot>
+  readonly 'planReviewTimeout/get': TypertRemoteMethod<{  }, TimeoutSettingsSnapshot>
+  readonly 'planReviewTimeout/set': TypertRemoteMethod<{ readonly 'request': SetTimeoutSettingRequest }, TimeoutSettingSnapshot>
 }>
 export default TYPERT_REMOTE
 //# sourceMappingURL=typert.remote-client.d.ts.map

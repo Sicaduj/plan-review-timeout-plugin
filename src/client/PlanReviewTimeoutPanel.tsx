@@ -1,138 +1,172 @@
-/** Staged editor body shared by the Plugins card and the Settings section. */
-import { useId, useState } from 'react'
+/** Multi-setting editor body shared by the Plugins card and the Settings section. */
+import { useId } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { parsePlanReviewTimeoutDraft } from '../timeout.ts'
-import type { PlanReviewTimeoutState } from './controller.ts'
+import { parseTimeoutDraft } from '../timeout.ts'
+import type { TimeoutSettingState, TimeoutSettingsState } from './controller.ts'
+import { groupCopy, kindCopy } from './locales.ts'
 import css from './PlanReviewTimeoutCard.module.css'
 
 /** Copy seat and staged state one panel render reads. */
 export interface PlanReviewTimeoutPanelProps {
   t: PropsLocale<'planReviewTimeout'>['t']
-  state: PlanReviewTimeoutState
-  edit(text: string): void
-  reset(): void
-  save(): void
-  retry(): void
+  state: TimeoutSettingsState
+  edit(id: string, text: string): void
+  reset(id: string): void
+  save(id: string): void
+  retry(id?: string): void
 }
 
-interface TooltipProps {
-  label: string
-  content: string
+function formatNumber(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
-/** Hover, focus, click, and Escape-accessible explanation. */
-function InfoTooltip(props: TooltipProps) {
-  const id = useId()
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const [pinned, setPinned] = useState(false)
-  const open = hovered || focused || pinned
-  return (
-    <span className={css.tooltip}>
-      <button
-        type="button"
-        className={css.infoButton}
-        aria-label={props.label}
-        aria-describedby={id}
-        aria-controls={id}
-        aria-expanded={open}
-        onClick={() => { setPinned(value => !value) }}
-        onMouseEnter={() => { setHovered(true) }}
-        onMouseLeave={() => { setHovered(false) }}
-        onFocus={() => { setFocused(true) }}
-        onBlur={() => {
-          setFocused(false)
-          setPinned(false)
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Escape') return
-          event.preventDefault()
-          setHovered(false)
-          setFocused(false)
-          setPinned(false)
-        }}
-      >
-        <span aria-hidden="true">i</span>
-      </button>
-      <span id={id} role="tooltip" className={css.tooltipBubble} hidden={!open}>{props.content}</span>
-    </span>
-  )
+interface SettingRowProps {
+  t: PropsLocale<'planReviewTimeout'>['t']
+  setting: TimeoutSettingState
+  onEdit(text: string): void
+  onReset(): void
+  onSave(): void
+  onRetry(): void
 }
 
-/** Render loading, failure, confirmation, or the staged editor. */
-export function PlanReviewTimeoutPanel(props: PlanReviewTimeoutPanelProps) {
-  const { t, state } = props
+/** One timeout setting with visible description, range, and staged editor. */
+function TimeoutSettingRow(props: SettingRowProps) {
+  const { t, setting } = props
   const fieldId = useId()
   const invalidId = `${fieldId}-invalid`
-  const issue = state.confirmationIssue
+  const copy = kindCopy[setting.kind]
+  const label = setting.detail === undefined ? t(copy.label) : `${setting.detail} · ${t(copy.label)}`
+  const unit = t(setting.unit === 'seconds' ? 'unitSeconds' : 'unitMs')
+  const min = formatNumber(setting.minValue)
+  const max = formatNumber(setting.maxValue)
+  const defaultValue = formatNumber(setting.defaultValue)
+  const range = setting.allowUnlimited
+    ? t('rangeUnlimited', { min, max, default: defaultValue, unit })
+    : t('range', { min, max, default: defaultValue, unit })
+  const parsed = parseTimeoutDraft(setting.kind, setting.draft)
+  const invalid = setting.available && parsed === undefined
+  const dirty = setting.draft !== String(setting.value)
+  const issue = setting.confirmationIssue
   const confirmationMessage = issue === undefined
     ? undefined
     : issue.kind === 'unconfirmed'
-      ? t('saveUnconfirmed', { value: issue.timeoutMs })
-      : t('saveUnknown', { value: issue.timeoutMs })
-  const bounds = { min: state.minTimeoutMs, max: state.maxTimeoutMs, default: state.defaultTimeoutMs }
-  if (state.read.kind === 'loading') {
+      ? t('saveUnconfirmed', { value: formatNumber(issue.value), unit })
+      : t('saveUnknown', { value: formatNumber(issue.value), unit })
+  const invalidMessage = setting.allowUnlimited
+    ? t('invalidUnlimited', { max, unit })
+    : t('invalid', { min, max, unit })
+  return (
+    <section className={css.setting} aria-label={label}>
+      <div className={css.settingHeader}>
+        <label className={css.settingLabel} htmlFor={fieldId}>{label}</label>
+        <p className={css.settingDescription}>{t(copy.description)}</p>
+        <p className={css.range}>{range}</p>
+      </div>
+      {setting.available
+        ? (
+          <>
+            <div className={css.settingControls}>
+              <input
+                id={fieldId}
+                className={css.input}
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={setting.draft}
+                disabled={setting.saving}
+                aria-invalid={invalid}
+                aria-describedby={invalid ? invalidId : undefined}
+                onChange={(event) => { props.onEdit(event.currentTarget.value) }}
+              />
+              <button type="button" className={css.secondaryButton} disabled={setting.saving} onClick={props.onReset}>
+                {t('reset')}
+              </button>
+              <button
+                type="button"
+                className={css.saveButton}
+                disabled={invalid || !dirty || setting.saving || issue !== undefined}
+                onClick={props.onSave}
+              >
+                {setting.saving ? t('saving') : t('save')}
+              </button>
+            </div>
+            {invalid ? <p id={invalidId} className={css.error} role="alert">{invalidMessage}</p> : null}
+            {setting.resetStaged ? <p className={css.status} role="status">{t('resetStaged')}</p> : null}
+            {confirmationMessage === undefined ? null : (
+              <div className={css.settingControls}>
+                <p className={css.status} role="alert">{confirmationMessage}</p>
+                <button type="button" className={css.secondaryButton} onClick={props.onRetry}>
+                  {t('refresh')}
+                </button>
+              </div>
+            )}
+            {setting.saveError === undefined ? null : (
+              <p className={css.error} role="alert">
+                {issue === undefined ? t('saveFailed', { label }) : null} {setting.saveError}
+              </p>
+            )}
+            {setting.saved ? (
+              <p className={css.success} role="status">
+                {t('saved', { label, value: formatNumber(setting.value), unit })}
+              </p>
+            ) : null}
+          </>
+        )
+        : (
+          <p className={css.status} role="status">
+            {t('unavailable')}{setting.unavailableReason === undefined ? '' : ` ${setting.unavailableReason}`}
+          </p>
+        )}
+    </section>
+  )
+}
+
+/** Render loading, failure, or grouped timeout settings. */
+export function PlanReviewTimeoutPanel(props: PlanReviewTimeoutPanelProps) {
+  const { t, state } = props
+  if (state.load.kind === 'loading') {
     return (
       <div className={css.panel}>
-        {confirmationMessage === undefined ? null : <p className={css.status} role="alert">{confirmationMessage}</p>}
         <p className={css.status} role="status">{t('loading')}</p>
       </div>
     )
   }
-  if (state.read.kind === 'error') {
+  if (state.load.kind === 'error') {
     return (
       <div className={css.panel}>
-        {confirmationMessage === undefined ? null : <p className={css.error} role="alert">{confirmationMessage}</p>}
-        <p className={css.error} role="alert">{t('loadFailed')} {state.read.message}</p>
-        <button type="button" className={css.secondaryButton} onClick={props.retry}>
-          {issue === undefined ? t('retry') : t('refresh')}
+        <p className={css.error} role="alert">{t('loadFailed')} {state.load.message}</p>
+        <button type="button" className={css.secondaryButton} onClick={() => { props.retry() }}>
+          {t('retry')}
         </button>
       </div>
     )
   }
-  const parsed = parsePlanReviewTimeoutDraft(state.draft)
-  const invalid = parsed === undefined
-  const dirty = state.draft !== String(state.read.timeoutMs)
+  const groups = new Map<string, TimeoutSettingState[]>()
+  for (const id of state.order) {
+    const setting = state.settings[id]
+    if (setting === undefined) continue
+    const list = groups.get(setting.group) ?? []
+    list.push(setting)
+    groups.set(setting.group, list)
+  }
   return (
     <div className={css.panel}>
-      <div className={css.fieldHeader}>
-        <label htmlFor={fieldId}>{t('fieldLabel')}</label>
-        <InfoTooltip label={t('rangeHelpLabel')} content={t('rangeHelp', bounds)} />
-        <InfoTooltip label={t('behaviorHelpLabel')} content={t('behaviorHelp')} />
-      </div>
-      <input
-        id={fieldId}
-        className={css.input}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
-        value={state.draft}
-        disabled={state.saving}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? invalidId : undefined}
-        onChange={(event) => { props.edit(event.currentTarget.value) }}
-      />
-      <div className={css.defaultRow}>
-        <span>{t('defaultLabel')}</span>
-        <button type="button" className={css.secondaryButton} disabled={state.saving} onClick={props.reset}>{t('reset')}</button>
-      </div>
-      {invalid ? <p id={invalidId} className={css.error} role="alert">{t('invalid', bounds)}</p> : null}
-      {state.resetStaged ? <p className={css.status} role="status">{t('resetStaged')}</p> : null}
-      {confirmationMessage === undefined ? null : (
-        <div className={css.defaultRow}>
-          <p className={css.status} role="alert">{confirmationMessage}</p>
-          <button type="button" className={css.secondaryButton} onClick={props.retry}>{t('refresh')}</button>
-        </div>
-      )}
-      {state.saveError === undefined ? null : (
-        <p className={css.error} role="alert">{issue === undefined ? t('saveFailed') : null} {state.saveError}</p>
-      )}
-      {state.saved ? <p className={css.success} role="status">{t('saved', { value: state.read.timeoutMs })}</p> : null}
-      <div className={css.footer}>
-        <button type="button" className={css.saveButton} disabled={invalid || !dirty || state.saving || issue !== undefined} onClick={props.save}>
-          {state.saving ? t('saving') : t('save')}
-        </button>
-      </div>
+      {[...groups.entries()].map(([group, settings]) => (
+        <section key={group} className={css.group}>
+          <h3 className={css.groupTitle}>{t(groupCopy[group] ?? 'groupServices')}</h3>
+          {settings.map(setting => (
+            <TimeoutSettingRow
+              key={setting.id}
+              t={t}
+              setting={setting}
+              onEdit={(text) => { props.edit(setting.id, text) }}
+              onReset={() => { props.reset(setting.id) }}
+              onSave={() => { props.save(setting.id) }}
+              onRetry={() => { props.retry(setting.id) }}
+            />
+          ))}
+        </section>
+      ))}
     </div>
   )
 }
