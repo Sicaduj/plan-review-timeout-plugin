@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.4.0 — 2026-12-29
+
+Compatibility release for DeepSeek Harness 0.4.1-alpha.1.
+
+### Compatibility
+
+- Raise the DSH requirement from `^0.3.0-rc.2` to `^0.4.1-alpha.1` so the plugin targets 0.4.1-alpha.1 and later 0.4.x releases.
+- Upgrade `@deepseek-ai/dsh-timeout`, `@deepseek-ai/dsh-typert-protocol`, and the development `@deepseek-ai/dsh-*` packages to 0.4.1-alpha.1, `@deepseek-ai/schemastery` to 3.21.1-alpha.1, and align the Cordis peer dependency with `~4.3.1-alpha.1`.
+- Migrate the Client Remote namespace association from `remote.planReviewTimeout` to the Cordis 4.3 `remote:planReviewTimeout` key in `ctx.inject()`, keeping dotted property access on `ctx.remote`.
+- Treat a configuration row as active only when its Cordis fiber reports `isReady`, matching the 0.4.1 config editor and excluding loading, unloading, and disposed fibers.
+
+### Build
+
+- Regenerate the Typert Host and Remote artifacts with the 0.4.1-alpha.1 generator, recompile Host and Client TypeScript, and rebuild the Host and browser bundles with the 0.4.1-alpha.1 `clientBundle` preset.
+
+### Verification
+
+- All 54 tests pass against the 0.4.1-alpha.1 packages, including checks for the new engine requirement, the associated service key, and fiber-readiness filtering.
+
+### Upgrade note
+
+The plugin's timeout catalog, defaults, bounds, and editor behavior are unchanged. Installations still on DSH 0.3.x should stay on plugin 1.3.0.
+
 ## 1.3.0 — 2026-12-15
 
 Expand the plugin from the plan-review timeout into a grouped DeepSeek Harness timeout settings page.

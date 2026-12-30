@@ -82,7 +82,7 @@ No installation, profile edit, or runtime configuration change is performed by t
 
 ## Install through Discover (plugin market)
 
-The package declares `dsh.bundle`, is not private, and requires DSH `^0.3.0-rc.2` through `engines.dsh`, so the DSH plugin market generator (`@deepseek-ai/dsh-plugin-market-generator`) lists its Git source in a market index:
+The package declares `dsh.bundle`, is not private, and requires DSH `^0.4.1-alpha.1` through `engines.dsh`, so the DSH plugin market generator (`@deepseek-ai/dsh-plugin-market-generator`) lists its Git source in a market index:
 
 1. Tag releases as `vX.Y.Z` (a `v1.0.0` tag lists version 1.0.0); the default-branch commit lists the manifest's current version too.
 2. Generate an index from a source list containing this repository URL with `@deepseek-ai/dsh-plugin-market-generator`, and publish the `index.json` over https.
@@ -109,10 +109,11 @@ No model-visible tool or prompt section is added. The only model-visible effect 
 
 ## Compatibility
 
-- Target DSH `0.3.0-rc.2` and later `0.3.x` releases (`engines.dsh: "^0.3.0-rc.2"`).
+- Target DSH `0.4.1-alpha.1` and later `0.4.x` releases (`engines.dsh: "^0.4.1-alpha.1"`).
+- Cordis `~4.3.1-alpha.1` compatibility: the Client injects the associated service as `remote:planReviewTimeout` (dotted `ctx.remote.planReviewTimeout` property access is unchanged), and the Host treats a configuration row as active only while its fiber reports `isReady`.
 - The client bundle uses the current `clientBundle` preset, so its compiled stylesheet is carried in the module loader's `meta` metadata rather than injected as an old-style style element, and it runs against the Web client's React 19 module table.
 - Client imports use the current `/client` package specifiers for `dsh-client-ui-slots`, `dsh-client-ui-settings`, `dsh-client-ui-plugin-manager`, `dsh-client-locale`, and `dsh-api-remotes`.
-- The Host bundle uses the published `@deepseek-ai/dsh-typert-protocol` 0.3.0-rc.2 root-context API; the earlier pre-0.2.2-rc.2 `ctx.root` compatibility shim is no longer needed and has been removed.
+- The Host bundle uses the published `@deepseek-ai/dsh-typert-protocol` 0.4.1-alpha.1 root-context API; the earlier pre-0.2.2-rc.2 `ctx.root` compatibility shim is no longer needed and has been removed.
 
 ## Known limitations and deferred work
 

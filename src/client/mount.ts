@@ -56,7 +56,7 @@ function registerUi(ctx: Context): void {
  */
 export async function mountPlanReviewTimeout(ctx: Context, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
   const unmountRemote = await ctx.remote.$mount(contribution)
-  const ui = ctx.inject(['remote.planReviewTimeout', 'slots', 'locale'], registerUi)
+  const ui = ctx.inject(['remote:planReviewTimeout', 'slots', 'locale'], registerUi)
   try { await ui } catch (error) {
     await ui.dispose()
     await unmountRemote()

@@ -86,7 +86,9 @@ function fixture(options = {}) {
     const config = structuredClone(spec.config ?? {})
     const entry = {
       options: { id: spec.id, name: spec.name, config },
-      ...(spec.disabled === true ? { disabled: true } : { fiber: { effectiveConfig: structuredClone(config) } }),
+      ...(spec.disabled === true
+        ? { disabled: true }
+        : { fiber: { isReady: true, effectiveConfig: structuredClone(config) } }),
     }
     entries.set(spec.id, entry)
   }
@@ -192,6 +194,17 @@ describe('Host timeout catalog', () => {
     assert.match(market.unavailableReason, /plugin-market/)
     assert.equal(market.value, 15000)
     assert.rejects(b.controller.set({ id: market.id, value: 20000 }, signal()), error =>
+      error.code === 'timeoutSettings/unavailable')
+    assert.equal(b.edits.length, 0)
+  })
+
+  it('treats a row whose Cordis fiber is not ready as inactive', async () => {
+    const b = fixture()
+    b.entries.get('plugin-market').fiber.isReady = false
+    const market = findSetting(b.controller.get(signal()), 'plugin-market-fetch-timeout')
+    assert.equal(market.available, false)
+    assert.match(market.unavailableReason, /plugin-market/)
+    await assert.rejects(b.controller.set({ id: market.id, value: 20000 }, signal()), error =>
       error.code === 'timeoutSettings/unavailable')
     assert.equal(b.edits.length, 0)
   })
@@ -400,7 +413,7 @@ function ctx_dispatch(b, exec, next) {
   return b.ctx.waterfall('tools/execute', exec, next)
 }
 
-describe('Cordis 4.2 compatibility', () => {
+describe('Cordis 4.3 compatibility', () => {
   it('constructs the Remote service through the current root-symbol Context', () => {
     const ctx = new Context()
     contexts.push(ctx)

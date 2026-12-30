@@ -14,8 +14,8 @@ describe('standalone bundle artifacts', () => {
   it('declares the market-eligible package, real bundle patch, display resources, and built exports', () => {
     assert.equal(manifest.name, '@deepseek-ai/dsh-experimental-plan-review-timeout')
     assert.notEqual(manifest.private, true)
-    assert.equal(manifest.version, '1.3.0')
-    assert.equal(manifest.engines.dsh, '^0.3.0-rc.2')
+    assert.equal(manifest.version, '1.4.0')
+    assert.equal(manifest.engines.dsh, '^0.4.1-alpha.1')
     assert.equal(manifest.repository.url, 'git+https://github.com/Sicaduj/plan-review-timeout-plugin.git')
     assert.ok(manifest.homepage.startsWith('https://'))
     assert.ok(manifest.keywords.includes('exit-plan-mode'))
@@ -56,6 +56,9 @@ describe('standalone bundle artifacts', () => {
     assert.ok(client.includes('"src/client/PlanReviewTimeoutCard.module.css":{text:context=>'))
     assert.ok(client.includes('ctx.remote.$mount'))
     assert.ok(client.includes('remote.planReviewTimeout'))
+    assert.ok(client.includes('remote:planReviewTimeout'))
+    assert.ok(read('src/client/mount.ts').includes("'remote:planReviewTimeout'"))
+    assert.ok(!read('src/client/mount.ts').includes("'remote.planReviewTimeout'"))
     assert.ok(client.includes('plugins.item'))
   })
 

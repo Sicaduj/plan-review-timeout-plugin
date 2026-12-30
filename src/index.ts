@@ -336,7 +336,7 @@ export class PlanReviewTimeoutController extends TypertRemoteService {
   }
 
   private activeEntriesFrom(entries: readonly ConfigEntry[]): ConfigEntry[] {
-    return entries.filter(entry => entry.fiber !== undefined && !entry.disabled)
+    return entries.filter(entry => entry.fiber?.isReady === true && !entry.disabled)
   }
 
   private activeEntryFrom(entries: readonly ConfigEntry[], rowId: string, packageName: string): ConfigEntry | undefined {
